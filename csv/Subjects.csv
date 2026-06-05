@@ -1,0 +1,19 @@
+subject_id,name,promotion,hours,colour
+UNI011,Basic Maths,A1,12,#f59e0b
+UNI012,Basic Physics,A1,15,#10b981
+UNI013,Basic Informatics,A1,12,#6366f1
+UNI014,Basic Chemistry,A1,15,#ef4444
+UNI015,Basic Biology,A1,9,#06b6d4
+UNI016,Basic Engineering,A1,15,#8b5cf6
+UNI021,Advanced Maths,A2,12,#f59e0b
+UNI022,Advanced Physics,A2,15,#10b981
+UNI023,Advanced Informatics,A2,12,#6366f1
+UNI024,Advanced Chemistry,A2,12,#ef4444
+UNI025,Advanced Biology,A2,12,#06b6d4
+UNI026,Advanced Engineering,A2,15,#8b5cf6
+UNI031,Applied Mathematics,A3,24,#f59e0b
+UNI032,Quantum Mechanics,A3,27,#10b981
+UNI033,Artificial Intelligence,A3,27,#6366f1
+UNI034,Organic Chemistry,A3,30,#ef4444
+UNI035,Genetics,A3,21,#06b6d4
+UNI036,Mechanical Systems,A3,30,#8b5cf6

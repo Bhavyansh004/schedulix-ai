@@ -1,0 +1,13 @@
+teacher_id,name,subject_ids
+T01,Henri Barbeau,UNI011-UNI021-UNI031
+T02,Achille Cochet,UNI012-UNI022
+T03,Henry DAboville,UNI013-UNI023-UNI033
+T04,Constantin Poussin,UNI014-UNI024
+T05,Napoleon Matthieu,UNI015-UNI025-UNI035
+T06,David Brown,UNI016-UNI026
+T07,Timothe Sole,UNI031-UNI032
+T08,Renaud Cerbeer,UNI032-UNI033
+T09,Christiane Brunelle,UNI034
+T10,Maurice Vannier,UNI034-UNI036
+T11,Josette Plaquin,UNI035-UNI036
+T12,John Doe,UNI036-UNI033

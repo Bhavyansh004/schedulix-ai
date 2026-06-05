@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schedulix AI — Smart Timetable Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+              950: '#1e1b4b',
+            },
+            surface: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              500: '#64748b',
+              600: '#475569',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    .nav-item { transition: all 0.2s ease; }
+    .nav-item:hover { background: rgba(99,102,241,0.08); }
+    .nav-item.active { background: rgba(99,102,241,0.12); color: #6366f1; border-right: 3px solid #6366f1; }
+
+    .card-hover { transition: all 0.25s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+
+    .fade-in { animation: fadeIn 0.35s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .gen-progress { animation: genProgress 3s ease-in-out forwards; }
+    @keyframes genProgress { from { width: 0%; } to { width: 100%; } }
+
+    .schedule-cell { transition: all 0.15s ease; }
+    .schedule-cell:hover { transform: scale(1.02); z-index: 10; }
+
+    .gradient-border { position: relative; }
+    .gradient-border::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
+      x: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      animation: shimmer 2s infinite;
+      background-size: 200% 100%;
+    }
+    @keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+
+    .modal-backdrop {
+      background: rgba(2,6,23,0.6);
+      backdrop-filter: blur(4px);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+      border-color: #6366f1;
+    }
+
+    .toast-enter { animation: toastIn 0.3s ease-out; }
+    @keyframes toastIn { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .toast-exit { animation: toastOut 0.3s ease-in forwards; }
+    @keyframes toastOut { from { opacity:1; transform: translateY(0); } to { opacity:0; transform: translateY(20px); } }
+  </style>
+</head>
+<body class="bg-surface-950 text-surface-100 min-h-screen">
+  <div id="app" class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-surface-900 border-r border-surface-800 flex flex-col fixed h-full z-30 transition-transform duration-300 lg:translate-x-0 -translate-x-full">
+      <!-- Logo -->
+      <div class="p-5 border-b border-surface-800">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center">
+            <i data-lucide="brain" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-white tracking-tight">Schedulix AI</h1>
+            <p class="text-[10px] text-surface-400 font-medium tracking-widest uppercase">Smart Scheduling</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <nav class="flex-1 py-4 overflow-y-auto">
+        <div class="px-4 mb-2">
+          <span class="text-[10px] font-semibold text-surface-500 tracking-widest uppercase">Main</span>
+        </div>
+        <button onclick="switchView('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm text-surface-300 hover:text-white active">
+          <i data-lucide="layout-dashboard" class="w-[18px] h-[18px]"></i>
+          Dashboard
+        </button>
+        <button onclick="switchView('courses')" data-nav="courses" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm text-surface-300 hover:text-white">
+          <i data-lucide="book-open" class="w-[18px] h-[18px]"></i>
+          Courses
+        </button>
+        <button onclick="switchView('faculty')" data-nav="faculty" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm text-surface-300 hover:text-white">
+          <i data-lucide="users" class="w-[18px] h-[18px]"></i>
+          Faculty
+        </button>
+        <button onclick="switchView('classrooms')" data-nav="classrooms" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm text-surface-300 hover:text-white">
+          <i data-lucide="building-2" class="w-[18px] h-[18px]"></i>
+          Classrooms
+        </button>
+
+        <div class="px-4 mt-6 mb-2">
+          <span class="text-[10px] font-semibold text-surface-500 tracking-widest uppercase">Scheduler</span>
+        </div>
+        <button onclick="switchView('generator')" data-nav="generator" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm text-surface-300 hover:text-white">
+          <i data-lucide="sparkles" class="w-[18px] h-[18px]"></i>
+          AI Generator
+        </button>
+        <button onclick="switchView('schedule')" data-nav="schedule" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm text-surface-300 hover:text-white">
+          <i data-lucide="calendar-days" class="w-[18px] h-[18px]"></i>
+          Schedule View
+        </button>
+
+        <div class="px-4 mt-6 mb-2">
+          <span class="text-[10px] font-semibold text-surface-500 tracking-widest uppercase">Settings</span>
+        </div>
+        <button onclick="switchView('settings')" data-nav="settings" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm text-surface-300 hover:text-white">
+          <i data-lucide="settings" class="w-[18px] h-[18px]"></i>
+          Constraints
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-surface-800">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-bold">AD</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-white truncate">Admin User</p>
+            <p class="text-[11px] text-surface-400">admin@university.edu</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 lg:ml-64 flex flex-col min-h-screen">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-surface-950/80 backdrop-blur-xl border-b border-surface-800">
+        <div class="flex items-center justify-between px-4 lg:px-8 h-16">
+          <div class="flex items-center gap-4">
+            <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-surface-800 text-surface-400">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div>
+              <h2 id="page-title" class="text-lg font-semibold text-white">Dashboard</h2>
+              <p id="page-subtitle" class="text-xs text-surface-400">Overview of your scheduling system</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="switchView('generator')" class="hidden sm:flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              Generate Schedule
+            </button>
+            <button class="p-2 rounded-lg hover:bg-surface-800 text-surface-400 relative">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full pulse-dot"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <main id="main-content" class="flex-1 p-4 lg:p-8 overflow-y-auto">
+        <!-- Views injected here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div id="modal-overlay" class="fixed inset-0 modal-backdrop z-50 hidden items-center justify-center p-4">
+    <div id="modal-content" class="bg-surface-900 border border-surface-700 rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto fade-in">
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[60] flex flex-col gap-2"></div>
+
+  <script src="script.js"></script>
+  <script>
+    lucide.createIcons();
+  </script>
+
+</body>
+</html>         
